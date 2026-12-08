@@ -98,6 +98,12 @@ Most reports state a number and stop. Name the four claims first.
       bar count. In one measurement 6,324 signal bars came in 2,362 runs. On
       every bar, the worst 1 in 10 looked much worse than on ordinary bars. On
       the first bar of each run, the day a person acts, it was the same.
+- [ ] **Count episodes, not runs, when a signal flickers.** A signal at its
+      boundary turns off for one bar and on again, and each return starts a new
+      run. Before the run, fix a gap, such as the label's horizon, and merge
+      runs closer than that gap into one episode. Print the run count and the
+      episode count side by side. A presence rule fixed before one run counted
+      runs, and a flickering signal with 2 real episodes passed it.
 
 > One rule read chance for years. Its threshold sat two orders of magnitude
 > from where the data lived, so it fired about 50 times in 100,000 rows and
@@ -198,6 +204,13 @@ candidate passes by chance, and it looks the same as a real result.
       any label.** A split on the row date alone lets the labels of the last
       rows of the fit half read prices from the held-out half. Keep a gap of at
       least the look-ahead, or drop the rows inside it.
+- [ ] **"Unread" is a claim per series, not per window.** Before you call a
+      window unread, search the repository for every file and every recorded
+      run that covers its dates, for each series of the check separately: the
+      input and the outcome. One window was called unread from one file, and a
+      second file held the outcome series for those years, read by earlier
+      studies. Report "unread for the input, read for the outcome" when that is
+      the case, and name the earlier runs.
 - [ ] **Ask when the held-out data was first read, not when the counter
       started.** A counter built after earlier reads prints a fresh budget for
       spent data. Report the earlier count beside the counter.

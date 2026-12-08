@@ -227,7 +227,7 @@ touching anything — how a superseded entry is marked, whether a forward link
 lives on the old entry or the new one, whether the superseded passage is struck
 out, quoted, annotated in place or left alone.
 
-Then look for four things:
+Then look for five things:
 
 1. **Direct contradiction.** Two entries stating opposite things about the same
    module, column or rule. Reading finds these.
@@ -238,6 +238,14 @@ Then look for four things:
 4. **A decision implemented differently from how it was written.** The entry
    describes the intent; the code took another route. Both may be fine — the fix
    is usually a note, not a reversal.
+5. **An absolute that acquired an exception.** A title or a rule that says
+   "there is no X", "nothing may Y" or "every Z". Search the code for the thing
+   it denies, under each of its other names: one decision said "no trading
+   calendar", and the code held a list of holidays and early closes under
+   other names. Only a file listing found it. Where an entry holds a table of
+   every instance of a kind (every write path, every caller of a guard), list
+   the instances from the code, for example every `def save_`, and compare
+   the two lists.
 
 Where an entry is superseded, the new decision must exist. If the work happened
 but no decision records it, the proposal is to *write* that decision, not just
@@ -270,6 +278,13 @@ information. Check that stable numbers are literal text, such as `**8.**` or a
 heading per item, and not a Markdown ordered list: a preview renumbers the list
 from its first number, so the source and the preview name different items. When
 a user names an item by number in such a list, confirm which view they read.
+
+**A citation by number is a claim about content, not about existence.** Where
+an entry, here or in `docs decisions`, cites another record's item by number,
+read the cited item now. Check that it still holds the thing the citation
+names. A record that trims finished parts out of an item and keeps its number
+leaves every citation into that item resolving, and some of them now point at
+nothing.
 
 **Check the issue's estimate of what an answer would cost.** "Finding them
 would mean recomputing every date" kept one issue open for three sessions; the
@@ -618,6 +633,11 @@ Failure modes to look for specifically:
   reference is allowlisted with a stated reason — and **record that convention
   where the guard is defined.** Without one, the first person to document a
   rename either weakens the guard or writes a worse sentence.
+* **The refusal text that states an old rule.** After a rule changes, search
+  for the text of every guard, warning and refusal that states what the old
+  rule did, in scripts too. For each one, run the case that the text describes
+  and compare the result with the words. One rule changed, and a refusal in
+  another file still told the user the old consequence.
 
 Proposing a new guard is in scope here. Adding one is a code change, so it
 carries the same propose-then-apply rule as everything else in this half.
@@ -650,9 +670,25 @@ a fact about a pull request, not about the default branch.
   already held every line of both sides, in newer versions. A conflict between
   two copies of the same change has no right answer to choose, only a duplicate
   history to drop.
+* **A branch brought up to the default branch must meet its new rules.** List
+  the rules that the default branch added since the merge base: new decisions
+  and new guards. For each rule of the form "every X must Y", find every X on
+  the merged tree and check Y. One old branch merged clean, passed the suite,
+  and still added a read path that the default branch's new guard did not
+  cover. Also read the branch's claims about a shared budget, such as a quota
+  or a held-out window, against what the default branch spent since. Where the
+  check is a search, propose it as a test.
+* **A file that a tool writes is one unit in a merge.** When one side of a
+  conflict is a tool's full rewrite of the file, keep that side and apply the
+  other side's small edit again. Do not choose a side line by line. After the
+  merge, check each value the tool wrote, by name, against the commit that
+  wrote it. In one merge a generator's rewrite of a config file lost a value,
+  and nothing failed. Prefer a rebase to a merge for such a branch.
 
 These are reads, and the fixes move branches. Propose the fix first, as
-everywhere in this half.
+everywhere in this half. Make each fix in the worktree that holds its branch,
+or in a session of its own there. Never write into another worktree through a
+script or an output path: a hook on the edit tool does not see that route.
 
 ---
 

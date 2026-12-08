@@ -59,6 +59,8 @@ These may include decisions about: API shape, data modeling, component boundarie
 
 **Before you propose a change to a recorded rule, read its current text and every place that applies it.** State both in the proposal: what the rule says, and what the practice does. Propose against whichever of the two causes the problem. A proposal once offered to "move the bar to the unseen data" for a rule that already read the unseen data; the strictness came from a stop rule that applied the same threshold to the fit data.
 
+**Before you propose a threshold, a cut-off or a display rule, apply it to the data already in hand.** State how often it fires, for example "fires on 7 of 8 rows of the probe", and put that count in the question to the user. A rule that fires almost always or almost never is a different proposal from the one it reads as. One display threshold was agreed with the user before anyone counted, and it fired on 7 of 8 rows.
+
 ### 3. Top Concerns (up to 4, ranked by importance)
 Identify concerns about the current design or approach, if applicable. Rank them from most to least critical. For each, briefly state the concern and its potential impact. If there are no concerns, say so.
 

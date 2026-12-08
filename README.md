@@ -6,7 +6,7 @@ Skills for Claude Code, and the global instructions that I recommend with them.
 | --- | --- |
 | `CLAUDE.global.md` | Ground rules and writing rules to copy into your own setup |
 | `check-global-subset.sh` | A check that keeps that file honest |
-| One directory per skill | Ten skills, listed below |
+| One directory per skill | Eleven skills, listed below |
 
 ## The skills
 
@@ -22,6 +22,7 @@ Skills for Claude Code, and the global instructions that I recommend with them.
 | `validate-extraction-output` | Before you report a number that came from data you extracted, parsed or ingested. |
 | `validate-predictor` | Before you say that an input, a rule or a fitted score predicts an outcome. Also before a read of held-out data, and before a scheduled run that screens candidates. |
 | `validate-rendered-output` | Before you say that a visual change works: a page, a chart, a layout. Also when the user reports a visual fault. |
+| `verify-a-guard` | Before you say that a guard works: a check, a refusal, a dry-run flag, an error report, or a scan that found "no other cases". |
 
 ### Install a skill
 
@@ -37,10 +38,11 @@ project only, copy it to `.claude/skills/` in that project instead.
 The copy does not track this repo. Copy the directory again after you change a
 skill here.
 
-### Six of them need a line in your CLAUDE.md
+### Seven of them need a line in your CLAUDE.md
 
 `first-real-run`, `polite-external-probing`, `validate-extraction-output`,
-`validate-predictor`, `validate-rendered-output` and `task-observer` all say
+`validate-predictor`, `validate-rendered-output`, `verify-a-guard` and
+`task-observer` all say
 the same thing in their own words. A skill fires when its
 description matches what you asked for. That match is not reliable for a gate that
 must fire at a set moment, such as before the first live run, or after the last

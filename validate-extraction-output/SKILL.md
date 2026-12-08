@@ -177,6 +177,24 @@ domain, and writing to a dead end. Each number alone told a flattering story.
       holds 78, and the record called it a half day. A half day holds 42. The
       fetch had run during the session, and the conclusion was right for the
       wrong reason, so no check failed.
+- [ ] **A record is final when it was fetched after its period closed, not
+      when its date is in the past.** A guard that drops "the record dated
+      today" passes a partial record as final once the date moves on, if no
+      fetch followed. Compare the fetch time with the end of the record's
+      period, in the period's own time zone. In one log, a day's record was
+      fetched mid-period and not fetched again for three days. The next run
+      reported two outcomes from it, and a later rebuild changed both. Where a
+      rebuild changes a value that an earlier run reported, find the record
+      that changed before you accept either value.
+- [ ] **Recompute a shipped aggregate from its rows before you use it.** A
+      payload that ships an average beside the rows it summarises does not
+      say which average it is. Test the candidate definitions: the plain mean,
+      the mean of the positive values, the median, a mean weighted by size, a
+      total over a total. Stop when one matches, and write the definition
+      down. Only then decide whether it answers the question in hand. One
+      vendor's "average" matched none of the obvious readings until a test of
+      each one found it. Do not report the field as wrong or unexplained
+      before that test.
 - [ ] **A reference list from memory is a hypothesis.** When rows are selected
       by a list of dates, codes or a calendar, name the list's source before
       the first number that rests on it. Check the list against the
