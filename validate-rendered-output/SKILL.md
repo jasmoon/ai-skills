@@ -129,6 +129,13 @@ then arrived as a sentence from the user, one fault per round.
       write to the real store or call a live system. Where the server has an
       offline flag, use it, and prove that the process you started is the one
       that answers (see `first-real-run`, section B).
+- [ ] **A kept copy is as old as the day it was made.** Before the first look,
+      query the copy for the rows that the change reads: the new table, the
+      new column, the date of the newest row. Compare the count with the
+      source. Where the feature has an empty state, first render one case that
+      must not be empty, so that an empty answer is a fault and not a pass. In
+      one check the safe copy predated the new table, and the page's empty
+      state would have read as a pass.
 - [ ] **In a git worktree, a named launch entry can run the main checkout.** A
       preview launcher may read the main checkout's launch configuration and
       start that code, on that checkout's copy of the data. Before the first

@@ -94,6 +94,11 @@ default rather than the last resort.
 - [ ] **Print what the code actually sees** on that first run — the resolved
       config, the path it opened, the number of records it loaded, the first
       one. "Loaded 0" answers the question the tests could not.
+- [ ] **A live probe writes the raw answer to a file before it prints a
+      summary.** Ask every later question of that file, not of the live
+      system. One probe printed only aggregates, so the next question needed a
+      second live call. Give the probe a time limit and unbuffered output, so
+      that a silent failure shows in seconds and not at the end.
 - [ ] **The newest row of a store may hold only part of its period.** Before
       a measurement uses the newest date, compare the fetch time of its rows
       with the close of that date's session. Where a session can be short, as
