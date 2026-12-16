@@ -80,6 +80,17 @@ Most reports state a number and stop. Name the four claims first.
       real distances shuffled across the cases. In one project a design judged
       the median and passed it on every shuffle of the null as well. With the
       misses counted, the average lost in one half of the years.
+- [ ] **Before you frame a test against price, find the intermediate quantity
+      that the decision rests on.** Many price claims are chains: a forecast of
+      a fundamental, such as revenue, earnings or volume, then a mapping to
+      price. The fundamental has its own realised outcome. Test the forecast
+      against that outcome first. That test spends no held-out price data. In
+      one project the choice of a projected growth rate looked like a price
+      prediction. It was a forecast of revenue. The methods were scored against
+      the revenue that came after each start date, on decades of annual
+      statements, with a positive control and a null, and no price was read.
+      Say plainly that a better forecast of the quantity does not show that a
+      price line built on it predicts price.
 
 ---
 

@@ -29,6 +29,12 @@ rules. Every rule here also appears there, word for word.
    guess". Do not hedge with adverbs. Run a small, low-risk experiment when that
    helps, and bring me the hypothesis and the results. Say where a number comes
    from: a real run and a read of the code are different sources.
+7. Edit by content, not by line number. A line number holds only for the file
+   as you read it, and each earlier edit moves it. After a scripted edit, list
+   the removed lines and account for each one.
+8. Before a commit that adds or moves a file, run the whole test suite. A test
+   of the nearby code cannot see a rule about the whole repository, such as a
+   check that every file appears in a layout document.
 
 # How to write to me
 
