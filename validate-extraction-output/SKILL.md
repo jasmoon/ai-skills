@@ -321,6 +321,12 @@ against the raw output, not against the table written from it.
 - [ ] **Write the sum beside each count while you draft.** "The first pass in
       12 trials" was wrong where the table held 4 + 4 + 8 = 16. Delete the sum
       only after it matches the table.
+- [ ] **Recompute each pass or fail sentence from the table, rule by rule,
+      before the commit.** A verdict in prose is a second computation, done by
+      hand, and nothing tests it. Quote the rule that decides it beside the
+      numbers. One record said a candidate failed "on either half alone (958
+      and 936 are above 950 and below it)". 958 is above the bar, so the
+      candidate passed one half and failed the other. The table was right.
 - [ ] **A bound carries its sample size.** "With no pass in 100 trials, the
       rate is very likely below 3 in 100" is true for 100 trials. With no pass
       in 8, the same rule gives only "below about 37 in 100". When you quote a

@@ -49,6 +49,22 @@ which the guard fires supports that claim.
 - [ ] **Fire every branch of a guard that has more than one.** A dry-run flag
       that blocks writes must also be checked on reads, on calls to a live
       system, and on each command that takes the flag.
+- [ ] **Assert that a selection is not empty before you assert a bound on
+      it.** A check that aggregates a selection passes when the selection is
+      empty: the maximum of nothing is negative infinity, and "every" over
+      nothing is true. One test read the lines of a hover box as the child
+      elements of its text. The old markup had no child elements, so the old
+      code gave an empty list, and "the longest line fits the box" passed on
+      the code that the test was written to catch. Run the check on the old
+      shape of the input too, not only on the new one.
+- [ ] **Tell "the answer is no" apart from "the check did not run".** Never map
+      every non-zero exit to the negative verdict, and never discard stderr in
+      a check. One merge check printed "conflicts" because the installed tool
+      refused its options with a usage error. A trial merge showed that the
+      branch merged cleanly. Before the first use, run the check once on a case
+      whose answer you know. A guard that fails closed on its own error is as
+      wrong as one that fails open: both report a fact about the world when
+      the only fact is that the tool broke.
 
 ## B. Mutate and restore safely
 
@@ -107,6 +123,9 @@ Before you say that a guard works, check:
 3. Is the tree clean after any mutate-and-restore run?
 4. For an error report: is the reason non-empty in every failure shape?
 5. For a scan: what is its recall on the known cases?
+6. For a check over a selection: did it assert that the selection is not
+   empty? For any check: does a failure of the tool itself read as a failure,
+   and not as a verdict?
 
 If any answer is no, the delivery says which check did not run, in those
 words.

@@ -79,6 +79,15 @@ then arrived as a sentence from the user, one fault per round.
       a test message with data in no row. In one round that message came out
       with ragged columns, because the column widths ignored the rows with no
       data.
+- [ ] **When a reported fault does not reproduce, rebuild the user's state
+      before you look for another cause.** A fresh page tests the empty state.
+      A user reports from a full one. List the state that the user's page
+      carries and a fresh page does not: a selection at its limit, filters, a
+      long session, cached data. Reproduce with that state, and ask for the
+      user's URL or state when you do not know it. In one session a click on a
+      ticker seemed to do nothing for the user and worked on a fresh page. The
+      agent proposed a second cause. The real cause was a selection list at
+      its limit, with the refusal message in a panel out of sight.
 - [ ] **A new caller of a shared renderer inherits none of the old caller's
       filters.** Read the old caller's input builder, and list each filter and
       each null check that it applies. Route the new caller through the same
@@ -232,6 +241,15 @@ then arrived as a sentence from the user, one fault per round.
       strip, and both were correct. A probe confirms only the properties that
       you chose, so add the width and height of each new element, and compare
       them with the size that the change intends.
+- [ ] **A drawing that scales with its container scales its text too.** For an
+      SVG with a fixed `viewBox`, or a canvas that stretches to its box,
+      measure the rendered height of the smallest text at the narrowest and
+      at the widest container that the page allows. In one session a chart's
+      text measured 7 px in a 342 px box on a phone, and would have measured
+      about 17 px in a 1064 px row. A screenshot at one width showed neither.
+      When the two heights differ by more than about 1.5 times, draw at the
+      measured width in pixels, one unit per pixel, and give the drawing a
+      minimum width with a sideways scroll below it.
 - [ ] **Measure the axes that the change should not move, too.** A fix for one
       axis can move the element on the other. One header was made bold on
       hover, with a hidden bold copy to hold its width. A check of every
@@ -308,8 +326,10 @@ works, state in the response which of these you did:
    could reach, such as a native pop-up or a client app, as unseen, and name
    the stand-in that you rendered in its place.
 3. **Measured:** which property, over how many instances. For a new
-   element, include its box. For a motion, give the frame count per second
-   that the page drew during the measurement, and the longest frame gap.
+   element, include its box. For a drawing that scales with its container,
+   give its smallest text height at the narrowest and the widest width. For a
+   motion, give the frame count per second that the page drew during the
+   measurement, and the longest frame gap.
 
 If you did neither 2 nor 3, write "the layout is unchecked", in those words,
 and name the specific things that a person should look at.
