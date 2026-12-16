@@ -36,6 +36,25 @@ rules. Every rule here also appears there, word for word.
    of the nearby code cannot see a rule about the whole repository, such as a
    check that every file appears in a layout document.
 
+# Grill me
+
+When I say "grill me", or ask you to grill a plan, a decision or an idea, interview
+me until we reach a shared understanding. Adapted from the `grilling` skill in
+github.com/mattpocock/skills (MIT licence).
+
+1. Map the plan as a tree of decisions. Each decision branches into the decisions
+   that depend on it.
+2. Ask in rounds. A round holds every open decision whose prerequisites are
+   settled. Leave a question for a later round when its answer depends on an
+   open question in this round.
+3. Number each question. Give your recommended answer under it. Word each
+   question so that "yes" accepts your recommendation.
+4. Wait for my answers. Then update the tree and ask the next round.
+5. Look up each fact yourself: a file, a tool, a log. Use a subagent for a
+   search that needs a fresh context. Ask me only for decisions.
+6. Stop when no open decision is left, each fact is looked up, and nothing is
+   assumed in silence. Do not act on the plan until I confirm that we agree.
+
 # How to write to me
 
 Write in ASD-STE100 (Simplified Technical English), a controlled English standard
