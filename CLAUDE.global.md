@@ -36,6 +36,15 @@ rules. Every rule here also appears there, word for word.
    of the nearby code cannot see a rule about the whole repository, such as a
    check that every file appears in a layout document.
 
+# Grill me
+
+When I say "grill me", load the `grilling` skill. I can also type `/grill-me`:
+that skill only calls `grilling`, and it does not load on its own. Both skills
+come from https://github.com/mattpocock/skills/tree/main/skills/productivity
+(MIT licence). To install them, copy `grill-me/SKILL.md` and `grilling/SKILL.md`
+from there to `~/.claude/skills/grill-me/` and `~/.claude/skills/grilling/`. If
+either one is missing, tell me, and offer to install it from that source.
+
 # How to write to me
 
 Write in ASD-STE100 (Simplified Technical English), a controlled English standard
