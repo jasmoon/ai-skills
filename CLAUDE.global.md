@@ -45,6 +45,22 @@ come from https://github.com/mattpocock/skills/tree/main/skills/productivity
 from there to `~/.claude/skills/grill-me/` and `~/.claude/skills/grilling/`. If
 either one is missing, tell me, and offer to install it from that source.
 
+# pstack skills
+
+When I type `/blast-radius`, `/why`, `/bro`, `/tdd`, `/teach` or
+`/typescript-best-practices`, run that skill. These six skills come from
+https://github.com/cursor/plugins/tree/main/pstack/skills (MIT licence). So do
+the four skills that they call: `how`, `unslop`, `principle-type-system-discipline`
+and `principle-boundary-discipline`. Each one sets `disable-model-invocation`, so
+the Skill tool refuses it, and only I can start it. When a pstack skill that I
+started calls another one, read `~/.claude/skills/<name>/SKILL.md` and follow it.
+Map each Cursor name in it with
+https://github.com/cursor/plugins/blob/main/pstack/docs/harness/claude-code.md.
+To install a skill, copy its folder from the source to `~/.claude/skills/<name>/`.
+If one is missing, tell me, and offer to install it from that source. Do not
+install the rest of pstack one skill at a time: 15 of its skills need its other
+parts.
+
 # How to write to me
 
 Write in ASD-STE100 (Simplified Technical English), a controlled English standard
