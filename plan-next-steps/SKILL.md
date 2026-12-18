@@ -18,7 +18,11 @@ Automatically gather context from available sources:
 - Conversation history
 - **The repository's own decision records**, searched for the topic of the request: a decision log, an open-issues file, an ADR directory, a plan with a worklist. A diff shows what changed; the records show what was decided, and the most useful context for "should we do X" is usually the last time someone wrote down when X would be worth doing. If a recorded position exists, measure the current code against it and lead the analysis with that measurement. A recorded position is a hypothesis to re-derive, not an answer to defer to.
 
-**When the request needs a data source the project has not used**, read the installed client library for that source — its method names and docstrings — before you plan how to get the data. Name each call that returns history, and the fields it does not return. A plan from memory once opened with months of forward collection; a search of the installed client found a call that returned the same history backward, which no project document named.
+**When the request needs a data source the project has not used**, read the installed client library for that source — its method names and docstrings — before you plan how to get the data. Name each call that returns history, and the fields it does not return. A plan from memory once opened with months of forward collection; a search of the installed client found a call that returned the same history backward, which no project document named. The same rule holds for a capability. Before you conclude that a dependency cannot do something at its pinned version, read its shipped artifact — the bundle or the package contents — for properties, attributes, CSS custom properties, parts and slots. Do this before you propose an upgrade. Docs are a curated view, and the shipped artifact is the real API. One web component seemed unable to render at full width at its pinned version, and the proposed major upgrade would have touched other pages. Its published bundle at the current version had an undocumented boolean attribute that did exactly that.
+
+**When the request asks you to produce an artifact** — a design document, a comparison, a diagram, a brief — ask about the artifact itself: its shape, where it goes, and who acts on it. Those questions settle more than questions about the work. Then follow the deliverable mode at the start of Phase 2.
+
+**When new context bears on a recommendation that is already written** — a second-hand claim, a report of what someone else found — check each factual claim with a cheap measurement before you change the recommendation. Check a claim that "this option is easier" for each phase of the option, not only the first. Each claim can flip the recommendation or be dismissed; in one case each was partly true. Where the recommendation hinges on a fact that nobody present can settle, give a gate with a concrete ask that someone can answer.
 
 **When a document states a limit of a data source**, check whether the limit belongs to the source or to one request. A depth written down after one fetch often records that fetch's arguments: one docstring said a source served bars "back to 2021", because the fetch had asked to start in 2021. Read the earliest date of each dated file that the project already fetched from that source, before you read the client library and before you plan a new fetch. A file on disk is the cheapest ground truth, and it costs no quota. In that project a file already in the repository held about 20 years. Read the newest date too, and compare it with the window that the request is about. Where a loader resumes, read its skip condition and say whether a rerun extends the newest end. One table stopped two months before the window of a request, and its loader skipped any symbol whose rows reached back far enough, so a rerun would have returned the same stale rows with no error.
 
@@ -37,19 +41,32 @@ Then, identify what additional information you still need. Ask any clarifying qu
 
 **Before a question states the cost of an option** — a fetch, a migration, a quota — run one query that looks for the needed data under every table and every symbol where it could live. Write the cost after the query. One question said that index volume "needs a schema change and a refetch", because one table had no volume column. The same instrument sat in the main bar table with full volume, and the user chose with the wrong cost in front of them.
 
-**Write each question as the results that the user would see.** Put the rule or the record that it rests on after the results, if at all. Before the question goes out, check that a reader who does not know the record can answer it. One question asked whether data "must still stay on your PC" and cited a decision number; it was the only one of four left unanswered. A second set, each question with an example of its result, was answered in full.
+**Write each question as the results that the user would see.** Put the rule or the record that it rests on after the results, if at all. Before the question goes out, check that a reader who does not know the record can answer it. One question asked whether data "must still stay on your PC" and cited a decision number; it was the only one of four left unanswered. A second set, each question with an example of its result, was answered in full. A label for existing behaviour, such as "follow the other version", is shorthand too: quote the behaviour, not its label, and give a one-line consequence for each option.
 
 Present these as a concise list and wait for the user's answers before proceeding. If the gathered context is sufficient and nothing is unclear, proceed directly to Phase 2.
 
 ## Phase 2: Produce Analysis (automatically after Phase 1 is answered)
 
-Once you have sufficient context, produce all sections:
+**Deliverable mode.** When the argument asks for an artifact and not for an analysis of work, the five sections below do not fit. Do these steps instead:
+
+1. In Phase 1, settle the artifact's shape and its destination. When the current branch is unrelated to the artifact, offer a location that git ignores, or a scratch folder.
+2. Settle the fact base. For research across several repositories, give each parallel read-only agent a numbered brief. Ask it for file paths, and for an explicit "not found" where it finds nothing. Then check again each claim that the artifact cites: research that is accurate in general still holds a claim that is not.
+3. Produce the artifact.
+4. Give a trimmed Phase 2: Top Concerns and Top Questions only.
+
+**For an artifact that crosses more than one service or trust boundary, write the trust model before the component and sequence diagrams.** For each approach, state which key backs which claim, who checks it, and what an attacker gains from each part that is compromised. Derive each "X never sees Y" claim from the contents of each message, not from intent. One design document claimed that a service never saw a value, and its own recommended flow contradicted that claim. Only the trust model, drawn arrow by arrow, showed it.
+
+**Number each flowchart edge in request order.** Write `1:`, not `1.`, because some renderers turn a label that starts with `1.` into a list. The numbers show the steps that an edge bundles or leaves out: split each edge that bundles steps, add each missing hop, and render the chart again after the change. Keep the order of the declarations in the source if the chart already rendered cleanly.
+
+Otherwise, once you have sufficient context, produce all sections:
 
 ### 1. Overall Evaluation
 Give an honest, high-level assessment of the idea, design, or work. What's working well? What's the overall trajectory — solid, promising but rough, or fundamentally flawed? Be direct. If there are legitimate concerns that could derail the work or lead to significant rework, push back clearly and explain why. Don't be nit-picky about minor style or preference differences — only raise things that materially affect outcomes.
 
 ### 2. Top Design Decisions (up to 4, ranked by importance)
 Identify the most significant design decisions relevant to the current work. Rank them from most to least important. For each, briefly state what the decision is and why it matters.
+
+**Before you rank the decisions, look for independent axes.** A decision that you can make without a change to the others is an axis. List the axes first, put the sub-decisions of each axis under it, and rank inside each axis. A flat ranked list compresses the design along one dimension and hides the independence. One list ranked "adopt a standard request format on the existing endpoint" beside "split one call into two new endpoints". The user later asked whether one affected the other, and the axes had to be derived again.
 
 These may include decisions about: API shape, data modeling, component boundaries, state management, protocol choices, user-facing behavior, system boundaries, trade-offs between simplicity and flexibility, etc.
 
@@ -115,4 +132,5 @@ A plan written against a generator's output mixes two kinds of statement that lo
 - Tailor language and focus to the type of work (code vs. architecture vs. design doc vs. interaction design)
 - For architecture/design work, emphasize systemic concerns; for implementation, emphasize practical trade-offs
 - Say "I don't know" when you don't know. If you lack context on a domain, a constraint, or a decision's history, state that clearly rather than guessing or hedging. "I don't know enough about your deployment pipeline to assess this" is better than a vague concern.
+- When you justify a design, give the one invariant that forces it. Test each extra reason against one counterexample, and drop each reason that fails: a rationale is as strong as its weakest point. For a trust decision, ask first what the receiver can tell apart from the signal that it gets. One client stored a value from a verified call instead of decoding it from a token on each error, because an error response does not show whether the server verified the token.
 - Push back on legitimate concerns, but don't nitpick. If something will cause real problems — rework, user confusion, security issues, scaling failures — say so directly and explain why. Don't flag minor stylistic preferences, naming bikesheds, or things that are purely a matter of taste.
