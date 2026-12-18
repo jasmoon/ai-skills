@@ -117,6 +117,9 @@ use tools and produce deliverables — invoke the task-observer skill before
 beginning work. This ensures skill improvement opportunities are captured
 throughout the session.
 
+An opening message that describes a fault, a limitation or a gap starts a
+task, with or without a request. When in doubt, invoke the observer.
+
 When loading any skill, check the observation log for OPEN observations
 tagged to that skill. Apply their insights to the current work, even if
 the skill file hasn't been updated yet.
@@ -126,6 +129,14 @@ the skill file hasn't been updated yet.
 Instructions (Settings → Project → Instructions).
 
 **For Cowork:** Add the same text to your CLAUDE.md file in the workspace root.
+
+**The first message does not always show the task.** A session that opens
+with a statement of a fault, a limitation or a gap is a task, also when it
+holds no request. In one session, the agent read such a statement as a
+question and did not start the observer. The session grew into a design, code,
+a commit and a merge request, and the live observations were lost. When in
+doubt, start the observer. A start that was not necessary costs little. A late
+start loses each turn before it.
 
 This dual-layer approach (skill description + structural trigger) prevents the
 skill from being skipped in sessions where description matching alone might
@@ -151,11 +162,32 @@ brief — one or two sentences.
 
 ### Compaction Behaviour
 
-When a session context compacts mid-task, the structural trigger in CLAUDE.md
-re-invokes task-observer on the resumed session automatically. Observations
-from before and after compaction append to the same log file with continuous
-numbering. In web chat (handoff doc mode), the user pastes the handoff doc at
-the start of the resumed session to restore context.
+**Warning: do not expect the instruction in CLAUDE.md to restart the observer
+after a compaction.** A compaction replaces the earlier turns with a summary. In five
+sessions, the observer did not restart after it. The resumed context listed
+the skill as "invoked earlier, do not run again". A summary that ends with
+"continue the task" sends the agent straight back to the work. Each time,
+nothing was logged until the user asked at the end, and the weekly review
+check never ran.
+
+A turn that resumes from a summary is a session start. Do not load the skill a
+second time. Do these steps, then continue to observe:
+
+1. Read the tail of the observation log.
+2. Read `last-review-date.txt`, and run Session Start Protocol step 3.
+
+Five recurrences make this a design fault, not a slip. A rule that must
+survive a context reset cannot live in the agent's memory. Put it in something
+that runs on every turn:
+
+- a hook on each prompt submission, or after each compaction, that injects
+  "the observer is active: log observations now";
+- in the same hook, a reminder when the date in `last-review-date.txt` is more
+  than 7 days old.
+
+Observations from before and after compaction append to the same log file with
+continuous numbering. In web chat (handoff doc mode), the user pastes the
+handoff doc at the start of the resumed session to restore context.
 
 ## The Pre-Flight Principle
 
@@ -340,6 +372,7 @@ observations accumulated?" at each of these events:
 - you say that you could not verify something;
 - you write a summary of completed work;
 - you make a commit;
+- a turn resumes from a compaction summary (see Compaction Behaviour);
 - you mark the 3rd, 6th, 9th (etc.) todo item as completed, if the session
   uses a todo list.
 
@@ -363,6 +396,11 @@ list, and the rule against batch-writing then becomes advisory.
   output harvests the notes into the log.
 - Where the store is a folder on the machine, append to the log directly.
   Never write a pending file.
+- In a sandboxed session, a shell append fails when the store is outside the
+  paths that the sandbox can write. Append with the file-edit tool, or add the
+  store to the sandbox's write allowlist. The sandbox and the host can see
+  different temporary directories, so keep the writer and the reader of a
+  temporary file in the same mode.
 
 **Before assigning any observation number, run a mandatory pre-logging step:**
 Search the entire log file for all lines matching `### Observation \d+:`,
@@ -661,13 +699,22 @@ Check for suppression marker at
 `[workspace folder]/skill-observations/scheduled-review-decline.txt`. If it
 exists and was updated less than 30 days ago, skip the recommendation.
 
-**Check the delivery route before Step 1.** When the skills live in a
-repository and the review ends in a pull request, open a draft pull request
-from a throwaway branch, then close it. A query of the repository's
-permissions is not a check: it reports the user's role, not the token's
-scopes, and once said "admin" for a token that could push but not open a pull
-request. Where the route cannot open a pull request, say so now. At the end,
-push the branch and give the compare link, with the body in a file.
+**Check the delivery route before Step 1.** A delivery route has a write step
+and a publish step. Test both, in this order:
+
+1. **Can this session write to the skills repository?** A fetch there is a
+   cheap probe. A sandbox can allow writes to one project only. Then a fetch,
+   a diff and each commit in a sibling folder fail with "Operation not
+   permitted". If the probe fails, say so before Step 1. Get approval for the
+   steps outside the sandbox, or suggest a session opened in the repository.
+2. **Can the route open a pull request?** When the skills live in a
+   repository and the review ends in a pull request, open a draft pull request
+   from a throwaway branch, then close it. A query of the repository's
+   permissions is not a check: it reports the user's role, not the token's
+   scopes, and once said "admin" for a token that could push but not open a
+   pull request. Where the route cannot open a pull request, say so now. At
+   the end, push the branch and give the compare link, with the body in a
+   file.
 
 **Step 1 — Load observations and principles**
 
@@ -816,28 +863,40 @@ to `archive/`.
 2. **Scan for relevant context.** Read OPEN observations and active principles.
 Don't surface them unprompted unless directly relevant — hold in awareness.
 
-3. **Check the weekly review trigger.** Read the timestamp in
-`[workspace folder]/skill-observations/last-review-date.txt`. The file holds
-one ISO date (`YYYY-MM-DD`) and nothing else. Trigger the Comprehensive Review
-before proceeding if the file doesn't exist, if the date is more than 7 days
-ago, **or if the contents do not parse as a date** — an unparseable value is
-overdue, not absent. Treating it as absent is how a placeholder left in that
-file disables reviews indefinitely with no error. In web chat (no filesystem),
-check the handoff doc for the last review date.
-When the review is due and the user opened with a specific task, ask with a
-structured question tool, not in prose. Put the offer into the task's first
-question, with three choices: now, after this task, or defer. A prose offer
-is answered by silence, and the next session makes the same offer. Where no
-question tool exists, append the date to `review-deferrals.txt` beside the
-timestamp file. At the third deferral, run the review before the task.
-"After this task" is a deferral until the review runs. Name the pending review
-in each summary of work, and ask once at the first natural end of the task,
-such as an opened pull request, not at every summary. If the session ends
-without the review, append the date to `review-deferrals.txt`. It counts
-toward the third deferral.
-Before you offer an overdue review, look in the skills repository for a review
-commit or pull request dated after the timestamp. If one exists, the timestamp
-is stale. Report it, fix it, and do not offer the review.
+3. **Check the weekly review trigger.** Run these sub-steps in this order. Do
+not offer the review before sub-step 4.
+
+   1. **Parse the date.** Read the timestamp in
+      `[workspace folder]/skill-observations/last-review-date.txt`. The file
+      holds one ISO date (`YYYY-MM-DD`) and nothing else. The review is due if
+      the file doesn't exist, if the date is more than 7 days ago, **or if the
+      contents do not parse as a date** — an unparseable value is overdue, not
+      absent. Treating it as absent is how a placeholder left in that file
+      disables reviews indefinitely with no error. In web chat (no
+      filesystem), check the handoff doc for the last review date.
+   2. **Look for a later review.** If the review is due, look in the skills
+      repository for a review commit or pull request dated after the
+      timestamp.
+   3. **Accept it only if it reviewed this log.** A date match is not an
+      identity match. Several machines can feed one repository, so a review
+      of another machine's log can carry the same date. Accept the commit
+      only if it cites IDs of this store, or OPEN numbers of this log with
+      matching titles. If it does, the timestamp is stale: report it, fix it,
+      and do not offer the review. Where several machines feed one
+      repository, a review commit names the store that it reviewed.
+   4. **If the review is still due, ask**, as the next paragraph says.
+
+   **How to ask.** When the user opened with a specific task, ask with a
+   structured question tool, not in prose. Put the offer into the task's first
+   question, with three choices: now, after this task, or defer. A prose offer
+   is answered by silence, and the next session makes the same offer. Where no
+   question tool exists, append the date to `review-deferrals.txt` beside the
+   timestamp file. At the third deferral, run the review before the task.
+   "After this task" is a deferral until the review runs. Name the pending
+   review in each summary of work, and ask once at the first natural end of the
+   task, such as an opened pull request, not at every summary. If the session
+   ends without the review, append the date to `review-deferrals.txt`. It
+   counts toward the third deferral.
 
 4. **Check the configuration file.** Run the config detection described in
 Recommended Activation Setup. Runs once per session.
@@ -846,11 +905,17 @@ Recommended Activation Setup. Runs once per session.
 repository, compare each installed custom skill with the copy on the default
 branch, with line endings ignored. A skill whose installed copy carries local
 edits differs by those edits, so compare the rest. If the default branch is
-newer, report it and offer to install it. After the install, change the
-observations of that pull request from `open` to `merged`. Name each review
-pull request that is still open, so that the user can merge it. A review that
-ends in a pull request finishes after the session that opened it, and this step
-is where it finishes.
+newer, report it and offer to install it. Before the install, list each local
+edit, and offer to carry it back to the repository first: an install by copy
+overwrites it. After the install, change the observations of that pull request
+from `open` to `merged`. Name each review pull request that is still open, so
+that the user can merge it. A review that ends in a pull request finishes after
+the session that opened it, and this step is where it finishes.
+
+**A late start.** When the observer starts after the first turns of a session,
+run the steps above, and say to the user that live observation was off for the
+earlier turns. Before you surface observations, scan the transcript of those
+turns for observations, and log what you find.
 
 ## Environment Compatibility
 
