@@ -26,7 +26,7 @@ then arrived as a sentence from the user, one fault per round.
 
 ---
 
-## 0. Before the build — words about position have two readings
+## 0. Before the build — words about position or scope have two readings
 
 - [ ] **Name the reading of a request about position before you build it.**
       Words such as "where it was", "above", "to the right" or "in the bar"
@@ -36,6 +36,14 @@ then arrived as a sentence from the user, one fault per round.
       of "where it was vertically" and the user stopped it. On the next
       request of that kind, a question with previews took one message and no
       extra round. A wrong guess costs a build, a check and a correction.
+- [ ] **Words about scope have two readings too.** "These screens do not need
+      X" can mean "remove X" or "remove what holds X". Describe the rendered
+      screen in one line under each reading. If one result looks degenerate,
+      such as an empty or near-empty section or a lone row, confirm before you
+      build. In one session the user said that some error screens did not need
+      an error code. The agent removed only the code row, and a help box was
+      left with a lone timestamp row. After a change that hides X on some
+      screens, list what is still visible on them.
 
 ---
 
@@ -48,6 +56,14 @@ then arrived as a sentence from the user, one fault per round.
       transition on a value that does not interpolate, a stacking or clipping
       ancestor, a value that resolves differently at the viewport in use, and
       anything that depends on measured height.
+- [ ] **A successful parse can still differ from the intent.** Scan the parsed
+      tree of a generated file for null values and for keys that you did not
+      expect. Where the user names the tool that reads the file, check with
+      that tool's parser if it is installed. Quote a scalar that holds a comma,
+      a colon or a hash. In one generated API specification, an unquoted comma
+      inside a flow mapping split one value into a stray key with a null value.
+      The file parsed and its references resolved, and the user's editor
+      extension crashed on that node.
 - [ ] **A test that looks for text on the page can pass after the text moves
       out of view.** A test that joins the text of several sections still
       finds a warning that moved behind a button. Split guarded text in two
@@ -134,6 +150,19 @@ then arrived as a sentence from the user, one fault per round.
       `awaitPromise`. A runtime with a built-in WebSocket needs no install;
       one such script was about 60 lines. Measure the idle frame rate first,
       and stop if it is not near the display rate.
+- [ ] **Text in the built output is not text on the screen.** For built
+      documentation, serve the output over HTTP, render it headless, and take
+      a screenshot of the section that matters. Two builds both held the
+      expected strings, and a render showed that one left a schema section
+      empty. Also list what the build fetches: scripts from a CDN, telemetry,
+      fonts.
+- [ ] **For diagrams with no local renderer, render them in a blank page.**
+      Open `about:blank` in the browser tool, import the renderer's ESM build
+      from a public CDN, and render each block. Check for exceptions and for
+      placeholder text. Take one screenshot, and delete any file that the tool
+      wrote into the repository. Start no label with a number and a full stop,
+      such as `1. `: one diagram renderer draws it as a placeholder for an
+      unsupported list.
 - [ ] **Serve a copy of the real data.** A look at the page must not be able to
       write to the real store or call a live system. Where the server has an
       offline flag, use it, and prove that the process you started is the one
@@ -306,6 +335,24 @@ then arrived as a sentence from the user, one fault per round.
       control. In one session such a check reported 24 of 24 caught while one
       test was already failing. With the control run, one of the 24 was a
       real miss.
+- [ ] **Before you edit app code for an upgrade of a UI dependency, measure
+      what changes.** Diff the custom properties, the attributes and the host
+      CSS of the two bundles. Measure the rendered size at phone, tablet and
+      desktop widths, from a static harness kept outside the repository. Search
+      for hard-coded dimensions and snapshots that depend on that size. Show a
+      table of before and after, and only then ask about scope. In one session
+      a request to add a documented feature of a component was a major
+      upgrade. The new version renamed its styling hooks and changed the
+      component's size, and both changes fail silently.
+- [ ] **Screenshot baselines are per platform.** Find the platform suffix
+      that CI uses. To update the baselines after a failure, first take the
+      "actual" images from the report artifact of the failed job. Second
+      choice: run the CI image locally. For a test that CI never reached, copy
+      another platform's image only after a check with the comparator, and
+      say so. Look at each new image before you commit it. In one session the
+      snapshots made again on a laptop updated only that platform's
+      baselines. Several turns went to an attempt to run the CI image, while
+      the report artifact of the failed job already held the images.
 - [ ] **Keep the harness as the regression test.**
 - [ ] **Say what the harness cannot do.** It shows that the output is well
       formed and that the properties you chose to measure hold. It cannot show
