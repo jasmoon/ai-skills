@@ -29,7 +29,7 @@ old and wrong.
 
 ## The core reframe
 
-**A stand-in is not the system.** Four of them look like evidence and are not:
+**A stand-in is not the system.** Six of them look like evidence and are not:
 
 | stand-in | what it actually proves |
 | --- | --- |
@@ -37,6 +37,17 @@ old and wrong.
 | a **comment** | someone once believed this, possibly correctly, possibly since |
 | a **memory or doc** about the environment | the environment on the day it was written |
 | a **structural clone** of a table | columns, types, nullability, keys — not the transport that reaches them |
+| a **test module** or an **emulator** | its own wiring and semantics — not the application's composition root, and not the real store |
+| **infrastructure code** | what it creates — not what other systems use at runtime |
+
+**A test that builds its own stack verifies that stack.** Trace a contract from
+the real composition root: the global pipes, filters and guards that the
+application installs. One controller test built its own validation pipe and
+error mapping. It asserted an error code that the real application, with a
+different global pipe, does not return. Where two layers enforce one invariant
+together, keep at least one test at the outer boundary. Where an emulator lacks
+a mechanism, such as a rollback, assert at the contract boundary and leave the
+storage state to an integration test.
 
 Every one is useful. None discriminates. And the failure they share is specific:
 **a confirmed-plausible mechanism is not a diagnosis until it is shown to be the
@@ -227,6 +238,33 @@ print what the code actually sees. Before proposing a cause, not after.
 - [ ] **Do not diagnose from the comments around the code.** A comment is one
       person's model, and it names plausible causes precisely because plausible
       causes are what people write comments about.
+- [ ] **When a command that the user ran fails, and its output is not in front
+      of you, ask for the error line before you name a cause.** Otherwise, label
+      the cause a guess and give the one-line check that confirms it. Each
+      failed instruction costs the user a round trip, so spend the cheap check
+      first.
+- [ ] **Trace a repro step through the path that it takes before you hand it
+      over.** A temporary code edit or a manual tool step passes through global
+      error filters and type narrowing on its way. Name its exact flag or menu
+      path. One repro step relied on a tool feature that does not exist, and it
+      went into published instructions. An unchecked step stays out of
+      published instructions.
+- [ ] **A loop or a feedback cycle is a claim about two or more pieces of
+      code.** Before you defend against it, read the source of each
+      participant. For each one, say whether it advances by itself, or waits
+      for a user action, a timer or an external event. If one waits, the loop
+      cannot run by itself: look for a bug on the edge that malfunctions. One
+      suspected loop between two pages got a defence, tests and a comment. One
+      page waited for a user action, the real fault was a small bug on an
+      error path, and the defence had to come out.
+- [ ] **For a CI failure, diff the logs of the last passed run and the failed
+      run of the same job before you read the commit.** Compare the image, the
+      tool version and the command, then find the first line where the logs
+      diverge. When the job and the tool did not change, the cause is in the
+      data that the tool reads. One dependency scan failed days after it passed
+      with the same image and command. The later run started an analysis that
+      new data on the scan server triggered. Also list the jobs that the
+      failure skipped: a skipped test stage leaves the change unverified.
 - [ ] **A demonstration script derives its conclusion from what it observed.
       It never prints it as narration.** A script written to show that X
       causes Y once printed the status, the body, and then a fixed string
@@ -252,6 +290,15 @@ print what the code actually sees. Before proposing a cause, not after.
       not make a command read-only.
 - [ ] **Bound it hard.** `--limit`, and small enough that you can read every row
       you touched.
+- [ ] **Before you narrow a grant to named resources, list what the principal
+      acts on.** Infrastructure code shows what it creates, not what other
+      systems use at runtime. Look read-only at a live non-production account:
+      list the resources that the principal acts on, and who registered each
+      one. Put the commands in the change's evidence. One permission was
+      narrowed from a wildcard to the names that the infrastructure code
+      creates. Other systems used different names at runtime, so the narrow
+      grant would have blocked them. Each static check passed. A
+      least-privilege fix is correct only when it matches the observed access.
 - [ ] **Read it back.** A reported write is not a landed write. "Wrote N" that
       counts rows *sent* rather than rows the database changed can be wrong for
       months without anyone noticing, because the number looks right.
@@ -365,6 +412,14 @@ coverage of the whole claim.
       line, "1 failed, 1153 passed", and the reruns passed. The report had to
       say "one test failed once and I cannot tell which", and the flaky test
       was pushed. Trim output after you know that it holds no failure.
+- [ ] **When you write a test that you cannot run, copy the mocks of a spec
+      that renders the same component.** Find that spec first, and copy its
+      module mocks. Then walk one level of the rendered tree for framework
+      hooks and providers that need a mock. The mock setup of a passing test
+      of the same component is the cheapest evidence that the environment is
+      complete. One new test copied the mocks of a spec for a different
+      component. A sibling spec of the same component already mocked the
+      router hook that it needed, and the new tests failed in CI.
 - [ ] **For a rendered page, load `validate-rendered-output`.** A parser is
       ground truth for syntax and says nothing about layout. When no check of
       the layout ran, the delivery says the layout is unchecked, in those

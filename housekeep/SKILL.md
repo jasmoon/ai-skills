@@ -1,6 +1,6 @@
 ---
 name: housekeep
-description: Bring a project's records and code back into agreement. Two halves - `docs` audits written records (decisions, issues, plans, observations, diagrams) and never touches source; `code` audits structure, comments, guards and branches, and can move modules and edit comments. Invoke as `housekeep <target>`, or `housekeep docs` / `housekeep code` / `housekeep all`. Default mode reads the session or branch diff and asks what it invalidated; --full checks every assertion against current source. Always proposes before it writes. Load when asked to housekeep, tidy, audit or reconcile docs, a decision log, an ADR directory, an issues list, a TODO file, a plan, an observation log or a diagram; when a plan still lists finished work; when a PR description no longer fits its branch; when a package may need a subfolder or a rename needs reconciling; when comments drift; when asking whether tests really guard something; when a merged change is missing from the default branch; at the end of a session that changed behaviour.
+description: Bring a project's records and code back into agreement. Two halves - `docs` audits written records (decisions, issues, plans, observations, diagrams) and never touches source; `code` audits structure, comments, guards and branches, and can move modules and edit comments. Invoke as `housekeep <target>`, or `housekeep docs` / `housekeep code` / `housekeep all`. Default mode reads the session or branch diff and asks what it invalidated; --full checks every assertion against current source. Always proposes before it writes. Load when asked to housekeep, tidy, audit or reconcile docs, a decision log, an ADR directory, an issues list, a TODO file, a plan, an observation log or a diagram; when a plan still lists finished work; when a PR description no longer fits its branch; when asked to update, refresh, rewrite or review an MR or PR description; when a package may need a subfolder or a rename needs reconciling; when comments drift; when asking whether tests really guard something; when a merged change is missing from the default branch; at the end of a session that changed behaviour.
 ---
 
 # housekeep
@@ -28,7 +28,7 @@ which the test suite frequently cannot settle on its own.
 
 One `docs` target reaches further than the rest. `plan` can propose a new title
 and description for an MR, and an MR is outward-facing — an edit notifies every
-reviewer. It proposes the text; you apply it.
+reviewer. It proposes the text; you apply it, or tell it to.
 
 ## Usage
 
@@ -61,6 +61,12 @@ full sweep is a long pass and the user may want one target.
 branch. For each change, ask which entries in the record asserted something the
 change has now made false. Cheap enough to run at the end of any session that
 changed behaviour.
+
+**A revert commit is a strong trigger.** List each record that mentions the
+reverted work: MR description sections, test lists, known gaps, memory or
+decision notes. Offer the edits in the same turn as the revert. Reviewers read
+the description before the diff, so a stale description after a revert
+misleads more than stale code.
 
 **`--full` — from the record.** Start from the record. Extract every checkable
 assertion in it and verify each against current source. This is the only mode
@@ -380,25 +386,53 @@ title and a description. Both are claims about what the branch does. Both are
 written when the branch opens, which is before most of the work exists, so both
 drift the same way the plan does — and they drift where other people read them.
 
+**First, read the MR's state from the platform.** Before you commit to, push to
+or describe the branch of an existing MR, read the MR's state with the
+platform's command-line tool. A summary or a memory can still call an MR a
+draft after it merged. If it is merged or closed, say so, and propose a new
+branch off the target branch.
+
 Check three things against the diff you already have:
 
 1. **Every claim in the description happened.** A bullet describing work that
    was later dropped is the common failure. It survives because nobody rereads
-   the description after they write it.
+   the description after they write it. A follow-up that you carry forward is
+   a claim too, so check its premise, not only its text. For each one that you
+   keep, re-derive from today's code why it is necessary. Search the
+   conversation for material or decisions that already settle it. Write a
+   deferred idea with its trigger condition, such as "if the list grows past
+   one page, add paging". When a commit closes a follow-up, or fixes a
+   listed out-of-scope finding, remove it from the description in the same
+   pass.
 2. **Every change on the branch appears in the description.** What the
    description omits is what the reviewer does not know to look at. This half is
-   skipped more often than the first.
+   skipped more often than the first. For each hunk that removes lines, read
+   the target branch's history of that region, for example with
+   `git log -S '<a removed line>' <branch point>..<target>`. Use the first
+   branch point: after a merge of the target into the branch, the merge base
+   moves past the target's commits, and a search from it finds nothing. If the
+   target branch added those lines after the branch point, the hunk is a net
+   revert of the target's own work, though it looks ordinary. Call it out in a section of
+   its own, and ask before you publish.
 3. **The title still states the scope.** If the branch grew a second concern,
    either the title widens or the work splits into two MRs. Propose one, and say
-   which.
+   which. Check that the structured identifiers in the title, such as ticket
+   keys and epic tags, agree with the commit subjects. Collect the distinct keys from the
+   commit subjects with the project's key pattern, and compare them with the
+   title. A title is written once and rarely read again, so a wrong key can
+   last as long as the branch. Propose the corrected title.
 
 A description that holds its own checklist gets the same four verdicts as the
 plan. A description that still says "WIP" while the branch is complete is a
 finding on its own.
 
 **Warning: an MR edit notifies every reviewer. Propose the new title and the
-new description as full text, and let the user apply them.** Three things stay
-out of scope, whatever the diff says:
+new description as full text, and let the user apply them.** An explicit
+instruction to edit the MR, such as "update the MR description", authorises
+the edit, and it wins over this rule. Run the three checks first, and show the
+full proposed text in the reply before you apply it. A wrong edit costs a
+second public edit and a second notification to each reviewer. Three things
+stay out of scope, whatever the diff says:
 
 * never rewrite a comment that a reviewer wrote
 * never resolve or dismiss a review thread

@@ -35,7 +35,31 @@ which the guard fires supports that claim.
 
 - [ ] **Remove or invert the guard, and run its tests again.** At least one
       test must fail, and the failure must name the guard's case. If nothing
-      fails, the test input did not reach the guard.
+      fails, the test input did not reach the guard. Use the same trace on a
+      reviewer's claim that a test cannot fail. If the test fails with the
+      guard removed, reply with that trace and keep the test. If it passes,
+      fix the test. One automated reviewer said that a regression test could
+      not fail, because a helper returns early once a resource is closed. It
+      read only the current code. With the guarded code removed, the close
+      never happened, the early return never fired, and the test failed. A
+      test is judged against the change that it must catch, not against
+      today's code.
+- [ ] **A test of an invariant between two places must observe both sides.**
+      Import both values and assert that they are equal, or move both to one
+      shared symbol. Otherwise, delete the test. The sign is a literal in an
+      assertion under a comment that names another file. One test pinned a
+      constant to its current number, under a comment that it must equal a
+      token lifetime in another file. That side was a bare literal, so it
+      could drift while the test passed. A test that observes half of an
+      invariant is worse than no test, because it removes the reader's
+      suspicion.
+- [ ] **A test of a case that the guard permits must assert what its name
+      promises.** A verb in the name such as "accepts", "preserves" or
+      "passes through" needs an assertion that observes it: a field kept, a
+      field not added, the state after the call. The status alone is not
+      enough, because a guard that does nothing returns the same status. One
+      test named "accepts a request that omits a field" asserted only the
+      success status. One assertion on the echoed body fixed it.
 - [ ] **When nothing fails, look for a layer that changes the input first.** A
       parser, a constructor, a framework request object or a type coercion can
       normalise the input before the guard sees it. One request object
@@ -80,6 +104,20 @@ behind. The next run then tests the broken guard, and it passes.
 - [ ] **After the run, check the tree before any other step.** Run `git status`
       or diff each file against its backup. A clean tree is part of the
       result.
+- [ ] **Where a step saves work and then discards the original, read the saved
+      copy between the two.** Test that it is not empty, or count its lines
+      against the expected change. Join the steps so that a failed check stops
+      the discard:
+
+      ```
+      git diff -- "${paths[@]}" > save.patch && test -s save.patch && git checkout -- "${paths[@]}"
+      ```
+
+      Pass a list of paths as an array or as literal words. In one session the
+      save command got one unquoted variable that held two paths. The shell
+      did not split it, so the tool got one path that did not exist. It wrote
+      an empty patch with no error, and the revert then discarded the work. A
+      backup is proven only when something reads it.
 
 ## C. Test the error path, not only the refusal
 
